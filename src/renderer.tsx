@@ -4,7 +4,8 @@ import {
   MapPageUrl,
   MapImageUrl,
   CustomBlockComponents,
-  CustomDecoratorComponents
+  CustomDecoratorComponents,
+  BlockType
 } from "./types";
 import { Block } from "./block";
 import { defaultMapImageUrl, defaultMapPageUrl } from "./utils";
@@ -20,6 +21,8 @@ export interface NotionRendererProps {
   level?: number;
   customBlockComponents?: CustomBlockComponents;
   customDecoratorComponents?: CustomDecoratorComponents;
+  showUnsupportedBlockErrors?: boolean;
+  renderUnsupportedBlock?: (block: BlockType) => React.ReactNode;
 }
 
 export const NotionRenderer: React.FC<NotionRendererProps> = ({

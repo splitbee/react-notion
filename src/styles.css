@@ -681,3 +681,43 @@ img.notion-nav-icon {
   margin: 0 2px;
   color: rgba(55, 53, 47, 0.4);
 }
+
+.notion-unsupported-block {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 8px 0;
+  padding: 12px;
+  border: 1px solid rgba(235, 87, 87, 0.35);
+  border-radius: 4px;
+  background: rgba(235, 87, 87, 0.08);
+  color: rgb(55, 53, 47);
+}
+
+.notion-unsupported-block-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  border-radius: 50%;
+  background: rgb(235, 87, 87);
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.notion-unsupported-block-title {
+  margin-bottom: 2px;
+  font-weight: 600;
+}
+
+.notion-unsupported-block-id {
+  margin-top: 6px;
+  color: rgba(55, 53, 47, 0.65);
+  font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 12px;
+}

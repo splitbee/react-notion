@@ -7,7 +7,6 @@ import {
   MapPageUrl,
   MapImageUrl,
   CustomBlockComponents,
-  BlockValueProp,
   CustomDecoratorComponents,
   CustomDecoratorComponentProps
 } from "./types";
@@ -15,6 +14,7 @@ import Asset from "./components/asset";
 import Code from "./components/code";
 import PageIcon from "./components/page-icon";
 import PageHeader from "./components/page-header";
+import UnsupportedBlock from "./components/unsupported-block";
 import { classNames, getTextContent, getListNumber } from "./utils";
 
 export const createRenderChildText = (
@@ -94,6 +94,8 @@ interface Block {
   hideHeader?: boolean;
   customBlockComponents?: CustomBlockComponents;
   customDecoratorComponents?: CustomDecoratorComponents;
+  showUnsupportedBlockErrors?: boolean;
+  renderUnsupportedBlock?: (block: BlockType) => React.ReactNode;
 }
 
 export const Block: React.FC<Block> = props => {
@@ -107,12 +109,35 @@ export const Block: React.FC<Block> = props => {
     mapPageUrl,
     mapImageUrl,
     customBlockComponents,
-    customDecoratorComponents
+    customDecoratorComponents,
+    showUnsupportedBlockErrors = true,
+    renderUnsupportedBlock
   } = props;
   const blockValue = block?.value;
 
   const renderComponent = () => {
     const renderChildText = createRenderChildText(customDecoratorComponents);
+
+    const renderUnsupported = () => {
+      if (process.env.NODE_ENV !== "production") {
+        console.warn("Unsupported type " + block?.value?.type);
+      }
+
+      if (!showUnsupportedBlockErrors) {
+        return <div />;
+      }
+
+      if (renderUnsupportedBlock) {
+        return <>{renderUnsupportedBlock(block)}</>;
+      }
+
+      return (
+        <UnsupportedBlock
+          blockType={block?.value?.type}
+          blockId={block?.value?.id}
+        />
+      );
+    };
 
     switch (blockValue?.type) {
       case "page":
@@ -361,6 +386,7 @@ export const Block: React.FC<Block> = props => {
         );
       case "collection_view":
         if (!block) return null;
+        if (!block.collection) return renderUnsupported();
 
         const collectionView = block?.collection?.types[0];
 
@@ -516,10 +542,7 @@ export const Block: React.FC<Block> = props => {
           </details>
         );
       default:
-        if (process.env.NODE_ENV !== "production") {
-          console.log("Unsupported type " + block?.value?.type);
-        }
-        return <div />;
+        return renderUnsupported();
     }
     return null;
   };
@@ -531,12 +554,14 @@ export const Block: React.FC<Block> = props => {
     // Do not use custom component for base page block
     level !== 0
   ) {
-    const CustomComponent = customBlockComponents[blockValue?.type]!;
+    const CustomComponent = customBlockComponents[blockValue?.type] as React.FC<
+      any
+    >;
     return (
       <CustomComponent
         renderComponent={renderComponent}
         blockMap={blockMap}
-        blockValue={blockValue as BlockValueProp<typeof blockValue.type>}
+        blockValue={blockValue}
         level={level}
       >
         {children}

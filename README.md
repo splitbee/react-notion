@@ -126,6 +126,31 @@ Most common block types are supported. We happily accept pull requests to add su
 | Checkbox          | ❌ Missing | Supported by [react-notion-x](https://github.com/NotionX/react-notion-x)              |
 | Table Of Contents | ❌ Missing | Supported by [react-notion-x](https://github.com/NotionX/react-notion-x)              |
 
+## Unsupported Blocks
+
+Unsupported blocks render a visible warning by default instead of failing silently.
+
+```jsx
+<NotionRenderer blockMap={blockMap} />
+```
+
+To keep the previous empty-placeholder behavior, disable warnings:
+
+```jsx
+<NotionRenderer blockMap={blockMap} showUnsupportedBlockErrors={false} />
+```
+
+You can also customize the fallback:
+
+```jsx
+<NotionRenderer
+  blockMap={blockMap}
+  renderUnsupportedBlock={block => (
+    <div>Unsupported block: {block.value.type}</div>
+  )}
+/>
+```
+
 ## Block Type Specific Caveats
 
 When using a code block in your Notion page, `NotionRenderer` will use `prismjs` to detect the language of the code block.
