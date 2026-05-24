@@ -4,7 +4,8 @@ import {
   MapPageUrl,
   MapImageUrl,
   CustomBlockComponents,
-  CustomDecoratorComponents
+  CustomDecoratorComponents,
+  UnsupportedBlockRenderer
 } from "./types";
 import { Block } from "./block";
 import { defaultMapImageUrl, defaultMapPageUrl } from "./utils";
@@ -15,6 +16,8 @@ export interface NotionRendererProps {
   hideHeader?: boolean;
   mapPageUrl?: MapPageUrl;
   mapImageUrl?: MapImageUrl;
+  showUnsupportedBlockError?: boolean;
+  renderUnsupportedBlock?: UnsupportedBlockRenderer;
 
   currentId?: string;
   level?: number;

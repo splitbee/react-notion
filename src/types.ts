@@ -342,6 +342,10 @@ export interface LoadPageChunkData {
 
 export type MapPageUrl = (pageId: string) => string;
 export type MapImageUrl = (image: string, block?: BlockType) => string;
+export type UnsupportedBlockRenderer = (
+  blockType: string,
+  block: BlockType
+) => JSX.Element | null;
 
 export type BlockValueProp<T> = Extract<BlockValueType, { type: T }>;
 
