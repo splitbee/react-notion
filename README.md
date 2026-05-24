@@ -126,6 +126,21 @@ Most common block types are supported. We happily accept pull requests to add su
 | Checkbox          | ❌ Missing | Supported by [react-notion-x](https://github.com/NotionX/react-notion-x)              |
 | Table Of Contents | ❌ Missing | Supported by [react-notion-x](https://github.com/NotionX/react-notion-x)              |
 
+## Unsupported Blocks
+
+If a Notion page contains a block type that `react-notion` cannot render, `NotionRenderer` now renders a visible warning instead of silently outputting an empty placeholder. This makes unsupported databases, checkboxes, or future Notion block types easier to diagnose.
+
+```jsx
+<NotionRenderer
+  blockMap={blockMap}
+  renderUnsupportedBlock={blockType => (
+    <p>This Notion page contains an unsupported block: {blockType}</p>
+  )}
+/>
+```
+
+To keep the previous silent behavior, pass `showUnsupportedBlockError={false}`.
+
 ## Block Type Specific Caveats
 
 When using a code block in your Notion page, `NotionRenderer` will use `prismjs` to detect the language of the code block.

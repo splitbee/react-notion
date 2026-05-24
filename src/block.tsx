@@ -7,9 +7,9 @@ import {
   MapPageUrl,
   MapImageUrl,
   CustomBlockComponents,
-  BlockValueProp,
   CustomDecoratorComponents,
-  CustomDecoratorComponentProps
+  CustomDecoratorComponentProps,
+  UnsupportedBlockRenderer
 } from "./types";
 import Asset from "./components/asset";
 import Code from "./components/code";
@@ -92,6 +92,8 @@ interface Block {
 
   fullPage?: boolean;
   hideHeader?: boolean;
+  showUnsupportedBlockError?: boolean;
+  renderUnsupportedBlock?: UnsupportedBlockRenderer;
   customBlockComponents?: CustomBlockComponents;
   customDecoratorComponents?: CustomDecoratorComponents;
 }
@@ -106,10 +108,33 @@ export const Block: React.FC<Block> = props => {
     blockMap,
     mapPageUrl,
     mapImageUrl,
+    showUnsupportedBlockError = true,
+    renderUnsupportedBlock,
     customBlockComponents,
     customDecoratorComponents
   } = props;
   const blockValue = block?.value;
+
+  const renderUnsupportedBlockError = (blockType: string) => {
+    if (renderUnsupportedBlock) {
+      return renderUnsupportedBlock(blockType, block);
+    }
+
+    if (!showUnsupportedBlockError) {
+      return <div />;
+    }
+
+    return (
+      <div className="notion-unsupported-block" role="alert">
+        <strong>Unsupported Notion block: {blockType}</strong>
+        <span>
+          {" "}
+          This block type cannot be rendered by react-notion. Remove it from the
+          Notion page or pass renderUnsupportedBlock to customize this message.
+        </span>
+      </div>
+    );
+  };
 
   const renderComponent = () => {
     const renderChildText = createRenderChildText(customDecoratorComponents);
@@ -360,9 +385,20 @@ export const Block: React.FC<Block> = props => {
           </blockquote>
         );
       case "collection_view":
-        if (!block) return null;
+        if (!block.collection) {
+          return renderUnsupportedBlockError("collection_view");
+        }
 
-        const collectionView = block?.collection?.types[0];
+        const collectionView = block.collection.types[0];
+
+        if (
+          !collectionView ||
+          !["table", "gallery"].includes(collectionView.type)
+        ) {
+          return renderUnsupportedBlockError(
+            `collection_view:${collectionView?.type || "unknown"}`
+          );
+        }
 
         return (
           <div>
@@ -516,10 +552,15 @@ export const Block: React.FC<Block> = props => {
           </details>
         );
       default:
+        const unsupportedType = String(
+          (blockValue as { type?: string } | undefined)?.type || "unknown"
+        );
+
         if (process.env.NODE_ENV !== "production") {
-          console.log("Unsupported type " + block?.value?.type);
+          console.warn("Unsupported Notion block type " + unsupportedType);
         }
-        return <div />;
+
+        return renderUnsupportedBlockError(unsupportedType);
     }
     return null;
   };
@@ -531,12 +572,14 @@ export const Block: React.FC<Block> = props => {
     // Do not use custom component for base page block
     level !== 0
   ) {
-    const CustomComponent = customBlockComponents[blockValue?.type]!;
+    const CustomComponent = customBlockComponents[
+      blockValue?.type
+    ]! as React.FC<any>;
     return (
       <CustomComponent
         renderComponent={renderComponent}
         blockMap={blockMap}
-        blockValue={blockValue as BlockValueProp<typeof blockValue.type>}
+        blockValue={blockValue}
         level={level}
       >
         {children}

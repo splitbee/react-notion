@@ -681,3 +681,13 @@ img.notion-nav-icon {
   margin: 0 2px;
   color: rgba(55, 53, 47, 0.4);
 }
+.notion-unsupported-block {
+  margin: 0.5rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid #d9822b;
+  border-radius: 3px;
+  background: #fff4e5;
+  color: #7a4b00;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
