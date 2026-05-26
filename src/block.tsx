@@ -7,7 +7,6 @@ import {
   MapPageUrl,
   MapImageUrl,
   CustomBlockComponents,
-  BlockValueProp,
   CustomDecoratorComponents,
   CustomDecoratorComponentProps
 } from "./types";
@@ -516,10 +515,15 @@ export const Block: React.FC<Block> = props => {
           </details>
         );
       default:
+        const unsupportedType = block?.value?.type || "unknown";
         if (process.env.NODE_ENV !== "production") {
-          console.log("Unsupported type " + block?.value?.type);
+          console.warn("Unsupported Notion block type: " + unsupportedType);
         }
-        return <div />;
+        return (
+          <div className="notion-unsupported-block">
+            Unsupported Notion block type: {unsupportedType}
+          </div>
+        );
     }
     return null;
   };
@@ -531,12 +535,14 @@ export const Block: React.FC<Block> = props => {
     // Do not use custom component for base page block
     level !== 0
   ) {
-    const CustomComponent = customBlockComponents[blockValue?.type]!;
+    const CustomComponent = customBlockComponents[blockValue?.type]! as React.FC<
+      any
+    >;
     return (
       <CustomComponent
         renderComponent={renderComponent}
         blockMap={blockMap}
-        blockValue={blockValue as BlockValueProp<typeof blockValue.type>}
+        blockValue={blockValue}
         level={level}
       >
         {children}

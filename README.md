@@ -101,6 +101,7 @@ List of pages that implement this library.
 ## Supported Blocks
 
 Most common block types are supported. We happily accept pull requests to add support for the missing blocks.
+Unsupported block types render an explicit warning so pages do not fail silently.
 
 | Block Type        | Supported  | Notes                                                                                 |
 | ----------------- | ---------- | ------------------------------------------------------------------------------------- |
