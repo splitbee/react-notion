@@ -339,6 +339,15 @@ img.notion-page-icon {
   padding: 3px 2px;
 }
 
+.notion-error {
+  background: rgba(235, 87, 87, 0.08);
+  border: 1px solid rgba(235, 87, 87, 0.35);
+  border-radius: 3px;
+  color: #a61b1b;
+  margin: 4px 0;
+  padding: 8px 10px;
+}
+
 .notion .notion-code {
   font-size: 85%;
 }
